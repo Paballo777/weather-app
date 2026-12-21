@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101a2d">
+    <meta name="description" content="A seven-day weather forecast and outdoor activity planner powered by Open-Meteo.">
+    <title>StrideWeather — Forecast &amp; Outdoor Planner</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+    <main id="weatherHero" class="weather-hero min-vh-100 py-4 py-lg-5">
+        <div class="container app-container">
+            <header class="row g-3 align-items-center mb-4">
+                <div class="col-12 col-lg-4">
+                    <a class="brand-link" href="weatherapp.html" aria-label="StrideWeather home">
+                        <span class="brand-mark" aria-hidden="true">S</span>
+                        <span>
+                            <span class="brand-title d-block">StrideWeather</span>
+                            <small id="locationLabel" class="location-label">Loading forecast…</small>
+                        </span>
+                    </a>
+                </div>
+                <div class="col-12 col-lg-8">
+                    <form id="searchForm" class="search-form" role="search">
+                        <label class="visually-hidden" for="cityInput">Search for a city</label>
+                        <input id="cityInput" class="form-control" type="search"
+                            placeholder="Search a city, e.g. Cape Town" autocomplete="off" required>
+                        <button class="btn btn-light fw-semibold" type="submit">Search</button>
+                        <button id="geoBtn" class="btn btn-outline-light" type="button">Use my location</button>
+                    </form>
+                </div>
+            </header>
+
+            <div id="recentCitiesWrapper" class="recent-row d-none mb-3" aria-label="Recent locations">
+                <span class="small text-white-50">Recent</span>
+                <div id="recentCitiesList" class="d-flex flex-wrap gap-2"></div>
+                <button id="clearRecentBtn" class="btn btn-sm btn-link text-white-50" type="button">Clear</button>
+            </div>
+
+            <div id="statusAlert" class="alert alert-info" role="status" aria-live="polite">Loading the latest forecast…
+            </div>
+
+            <section id="weatherGrid" class="d-none" aria-label="Weather forecast">
+                <div class="row g-4 align-items-stretch">
+                    <div class="col-12 col-lg-7">
+                        <section class="weather-card main-weather-card h-100 p-4 p-md-5"
+                            aria-labelledby="conditionTitle">
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <span id="selectedDayBadge" class="weather-chip">Today</span>
+                                <span class="eyebrow">7-day forecast</span>
+                            </div>
+                            <div class="current-weather d-flex align-items-center justify-content-between gap-3 mt-4">
+                                <div>
+                                    <h2 id="conditionTitle" class="condition-title">—</h2>
+                                    <p id="tempRange" class="temp-range mb-2">High —° · Low —°</p>
+                                    <p class="temperature mb-0"><span id="tempDisplay">--°</span><span
+                                            class="temperature-unit">C</span></p>
+                                </div>
+                                <img id="weatherImage" class="weather-illustration" src="" alt="" width="180"
+                                    height="130">
+                            </div>
+
+                            <div class="hour-panel mt-4 pt-4">
+                                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                    <label for="hourSlider" class="small fw-semibold">Choose an hour to plan your walk
+                                        or jog
+                                    </label>
+                                    <span id="selectedHourLabel" class="weather-chip">12:00</span>
+                                </div>
+                                <input id="hourSlider" class="form-range" type="range" min="0" max="23" step="1"
+                                    value="12" aria-label="Forecast hour">
+                                <div class="hour-ticks d-flex justify-content-between small" aria-hidden="true">
+                                    <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span>
+                                </div>
+                            </div>
+
+                            <div id="activityBox" class="activity-box mt-4 p-3 rounded-3 good">
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <strong id="activityVerdict">Checking outdoor conditions…</strong>
+                                    <span id="activityBadge" class="badge bg-success">Go outside</span>
+                                </div>
+                                <p id="activityReason" class="mb-0 mt-2 small">Weather guidance will appear here.</p>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="col-12 col-lg-5">
+                        <div class="row g-3 h-100">
+                            <div class="col-6">
+                                <article class="metric-card h-100 p-3 p-md-4">
+                                    <span class="metric-icon" aria-hidden="true">◌</span>
+                                    <p class="metric-label mb-1">Humidity</p>
+                                    <div id="humidityValue" class="metric-value">--%</div>
+                                    <div class="progress metric-bar mt-3" role="progressbar" aria-label="Humidity"
+                                        aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                        <div id="humidityBar" class="progress-bar bg-info" style="width: 0%"></div>
+                                    </div>
+                                </article>
+                            </div>
+                            <div class="col-6">
+                                <article class="metric-card h-100 p-3 p-md-4">
+                                    <span class="metric-icon" aria-hidden="true">☂</span>
+                                    <p class="metric-label mb-1">Rain chance</p>
+                                    <div id="rainValue" class="metric-value">--%</div>
+                                    <div class="progress metric-bar mt-3" role="progressbar"
+                                        aria-label="Rain probability" aria-valuemin="0" aria-valuemax="100"
+                                        aria-valuenow="0">
+                                        <div id="rainBar" class="progress-bar bg-primary" style="width: 0%"></div>
+                                    </div>
+                                </article>
+                            </div>
+                            <div class="col-6">
+                                <article class="metric-card h-100 p-3 p-md-4">
+                                    <span class="metric-icon" aria-hidden="true">☼</span>
+                                    <p class="metric-label mb-1">UV level</p>
+                                    <div id="uvValue" class="metric-value">--%</div>
+                                    <small id="uvRaw" class="metric-note">UV index —</small>
+                                    <div class="progress metric-bar mt-3" role="progressbar"
+                                        aria-label="UV index as a percentage of 11" aria-valuemin="0"
+                                        aria-valuemax="100" aria-valuenow="0">
+                                        <div id="uvBar" class="progress-bar bg-warning" style="width: 0%"></div>
+                                    </div>
+                                </article>
+                            </div>
+                            <div class="col-6">
+                                <article class="metric-card h-100 p-3 p-md-4">
+                                    <span class="metric-icon wind-arrow" id="windArrow" aria-hidden="true">↑</span>
+                                    <p class="metric-label mb-1">Wind</p>
+                                    <div id="windSpeedValue" class="metric-value wind-value">-- km/h</div>
+                                    <small id="windDirValue" class="metric-note">—</small>
+                                </article>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <section class="weather-card forecast-card p-3 p-md-4" aria-labelledby="forecastHeading">
+                            <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+                                <div>
+                                    <p class="eyebrow mb-1">Plan ahead</p>
+                                    <h2 id="forecastHeading" class="h4 mb-0">7-day forecast</h2>
+                                </div>
+                                <small class="text-white-50">Select a day, then use the hour slider</small>
+                            </div>
+                            <div id="calendarGrid" class="row g-2" aria-label="Choose a forecast day"></div>
+                        </section>
+                    </div>
+                </div>
+            </section>
+            <footer class="app-footer mt-4 p-3 p-md-4 text-center small">
+                <p class="mb-2">Weather data by <a href="https://open-meteo.com/" target="_blank"
+                        rel="noopener noreferrer">Open-Meteo</a></p>
+                <div class="footer-contact d-flex flex-wrap justify-content-center align-items-center gap-3">
+                    <a class="footer-email" href="mailto:info@stride.co.za">info@stride.co.za</a>
+                    <a class="btn btn-sm github-link" href="https://github.com/Paballo777" target="_blank"
+                        rel="noopener noreferrer" aria-label="Visit Paballo777's GitHub profile">GitHub · Paballo777</a>
+                </div>
+            </footer>
+        </div>
+    </main>
+</body>
+
+</html>
